@@ -93,8 +93,20 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 #calculatorPage .calculator-hero-art img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;object-position:center;background:transparent}
 @media(max-width:600px){#calculatorPage .calculator-hero-art{margin:0 -13px 18px}#calculatorPage .calculator-hero-art img{max-height:none}}
 
+
+/* Overlay the CTA on the vehicle artwork; reveal it after a two-second pause */
+.cover-visual{position:relative;isolation:isolate;display:block;width:100%;line-height:0;overflow:hidden;background:#061225}
+.cover-visual:after{content:"";position:absolute;z-index:0;inset:auto 0 0;height:25%;background:linear-gradient(180deg,transparent,#031126aa 55%,#031126d9);pointer-events:none}
+.cover-visual .cover-art{position:relative;z-index:0}
+.cover-visual .cover-action{position:absolute;z-index:2;left:50%;bottom:5.5%;transform:translate(-50%,14px);display:block;width:min(78%,480px);margin:0;padding:clamp(13px,2.4vw,19px) 20px;opacity:0;animation:coverCtaReveal .7s cubic-bezier(.22,1,.36,1) 2s forwards;background:linear-gradient(110deg,#a96f17 0%,#ffe18a 46%,#d69a2c 100%);border:1px solid #fff0a8;border-radius:10px;color:#07162b;font:900 clamp(15px,3.4vw,23px) Montserrat,sans-serif;letter-spacing:.045em;text-transform:uppercase;box-shadow:0 7px 26px #0009,0 0 24px #f3c35477,inset 0 1px #fff9;line-height:1.15;white-space:normal}
+.cover-visual .cover-action:before{inset:3px;border-color:#fff9}
+.cover-visual .cover-action:active{transform:translate(-50%,0) scale(.98)}
+@keyframes coverCtaReveal{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:600px){.cover-page{padding-bottom:0}.cover-visual .cover-action{bottom:5%;width:82%;padding:13px 15px;font-size:clamp(14px,4vw,18px)}}
+@media(prefers-reduced-motion:reduce){.cover-visual .cover-action{animation:none;opacity:1;transform:translate(-50%,0)}}
+
 </style></head>
-<body><section class="cover-page" id="coverPage"><img class="cover-art" src="./86c3c6f4-6638-4f6f-be97-3cc09aea8331.jpeg?v=b0d1c14b" alt="Top 7 reasons to buy a NEXA car in December 2026"><button class="cover-action" id="calculateSavings" type="button">Calculate My Savings <span aria-hidden="true">→</span></button><p class="cover-note">Explore your personalised December savings by model and variant.</p></section><div class="shell" id="calculatorPage" hidden>
+<body><section class="cover-page" id="coverPage"><div class="cover-visual"><img class="cover-art" src="./86c3c6f4-6638-4f6f-be97-3cc09aea8331.jpeg?v=b0d1c14b" alt="Top 7 reasons to buy a NEXA car in December 2026"><button class="cover-action" id="calculateSavings" type="button">Calculate My Savings <span aria-hidden="true">→</span></button></div></section><div class="shell" id="calculatorPage" hidden>
 <section class="calculator-hero-art" aria-label="December Dhamaka campaign"><img src="./IMG_4849.jpeg?v=fb70dd6f" alt="December Dhamaka campaign banner"></section>
 <main><section class="selector" id="selector" aria-label="Choose your car"><div class="section-head">Find your savings</div><div class="fields"><div><label for="model">Select Model</label><select id="model"><option value="">Choose a model</option></select></div><div><label for="variant">Select Variant</label><select id="variant" disabled><option value="">Choose a variant</option></select></div></div><p class="hint">Select a model first, then choose your preferred variant.</p></section>
 <section class="results" id="results" hidden aria-live="polite"><div class="changebar"><strong id="stickyCar">Your selected car</strong><button class="change-btn" id="changeCar" type="button">Change Car ↑</button></div>
