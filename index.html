@@ -141,9 +141,53 @@ variantEl.addEventListener('change',()=>{resetShare();const x=rows[Number(varian
 <script>
 window.preparedSavingsFile=null;const shareButton=document.getElementById('shareShot'),shareStatus=document.getElementById('shareStatus');
 function downloadPrepared(){if(!window.preparedSavingsFile)return;const url=URL.createObjectURL(window.preparedSavingsFile),a=document.createElement('a');a.href=url;a.download=window.preparedSavingsFile.name;document.body.appendChild(a);a.click();a.remove();shareStatus.textContent='Image downloaded. Open WhatsApp and attach December-Dhamaka-Savings.png.';setTimeout(()=>URL.revokeObjectURL(url),30000);}
-shareButton.addEventListener('click',async()=>{if(!window.currentSavingsRow){shareStatus.textContent='Please select a model and variant first.';return;}
-if(window.preparedSavingsFile){if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[window.preparedSavingsFile]}))){try{await navigator.share({files:[window.preparedSavingsFile],title:'December Dhamaka Savings',text:'Your personalised December Dhamaka savings'});shareStatus.textContent='Share menu opened. Choose WhatsApp to send the quote.';}catch(e){if(e.name==='AbortError')shareStatus.textContent='Sharing cancelled. Tap to open sharing again.';else{shareStatus.textContent='Native sharing is unavailable here. Downloading the quote image.';downloadPrepared();}}}else downloadPrepared();return;}
-shareButton.disabled=true;shareButton.innerHTML='<span class="spinner"></span>Preparing quote image…';shareStatus.textContent='Creating a clean showroom quote card.';
-try{if(!window.html2canvas)throw new Error('Screenshot library unavailable');const node=document.getElementById('captureCard');const canvas=await html2canvas(node,{backgroundColor:'#0b1420',scale:Math.min(2,window.devicePixelRatio||2),useCORS:true,logging:false,scrollX:0,scrollY:0});const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image creation failed')),'image/png'));window.preparedSavingsFile=new File([blob],'December-Dhamaka-Savings.png',{type:'image/png'});shareButton.textContent='Tap to Share Quote on WhatsApp';shareStatus.textContent='Quote image ready. Tap again and choose WhatsApp from the share menu.';}catch(e){shareStatus.textContent='Could not create image in this browser. Please use the phone screenshot and share it manually.';shareButton.textContent='Try Creating Screenshot Again';}finally{shareButton.disabled=false;}
+shareButton.addEventListener('click',async()=>{
+if(!window.currentSavingsRow){shareStatus.textContent='Please select a model and variant first.';return;}
+if(window.preparedSavingsFile){
+ if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[window.preparedSavingsFile]}))){
+  try{await navigator.share({files:[window.preparedSavingsFile],title:'December Dhamaka Savings',text:'Your personalised December Dhamaka savings'});shareStatus.textContent='Share menu opened. Choose WhatsApp to send the quote.';}
+  catch(e){if(e.name==='AbortError')shareStatus.textContent='Sharing cancelled. Tap to open sharing again.';else{shareStatus.textContent='Native sharing is unavailable here. Downloading the quote image.';downloadPrepared();}}
+ }else downloadPrepared();return;
+}
+shareButton.disabled=true;shareButton.innerHTML='<span class="spinner"></span>Preparing quote image…';shareStatus.textContent='Preparing a clean, full-size savings poster…';
+let stage=null;
+try{
+ if(!window.html2canvas)throw new Error('Screenshot library unavailable');
+ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ const source=document.getElementById('captureCard');
+ // Render a detached, fixed-width poster so the screenshot is independent of
+ // the phone viewport, scroll position, sticky UI and on-screen animations.
+ stage=document.createElement('div');
+ stage.setAttribute('aria-hidden','true');
+ stage.style.cssText='position:fixed;left:-12000px;top:0;width:760px;z-index:-1;pointer-events:none;background:#06152b;overflow:visible;';
+ const clone=source.cloneNode(true);
+ clone.removeAttribute('id');
+ clone.style.cssText+=';display:block!important;position:relative!important;width:760px!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;animation:none!important;opacity:1!important;';
+ const posterStyle=document.createElement('style');
+ posterStyle.textContent=`
+ .capture-card{width:760px!important;max-width:none!important;padding:30px!important;border-radius:18px!important;box-shadow:none!important;overflow:visible!important}
+ .cards{grid-template-columns:1fr!important}
+ .benefit-grid{grid-template-columns:1fr 1fr!important;gap:14px!important}
+ .benefit-wrap{break-inside:avoid}
+ .card,.selection,.benefit-wrap,.capture-head,.switcher{animation:none!important;transform:none!important;opacity:1!important}
+ .amount{white-space:nowrap!important}
+ *{caret-color:transparent!important;scroll-behavior:auto!important}
+ `;
+ stage.appendChild(posterStyle);stage.appendChild(clone);document.body.appendChild(stage);
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ const height=Math.ceil(clone.getBoundingClientRect().height);
+ const canvas=await html2canvas(clone,{backgroundColor:'#06152b',scale:2,useCORS:true,allowTaint:false,logging:false,scrollX:0,scrollY:0,width:760,height:height,windowWidth:900,windowHeight:Math.max(1200,height+100),imageTimeout:15000});
+ const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image export failed')),'image/png'));
+ window.preparedSavingsFile=new File([blob],'December-Dhamaka-Savings.png',{type:'image/png'});
+ shareButton.textContent='Tap to Share Quote on WhatsApp';
+ shareStatus.textContent='Full-size quote image is ready. Tap again and choose WhatsApp from the share menu.';
+}catch(e){
+ console.error('Savings poster capture failed:',e);
+ shareStatus.textContent='Could not prepare the quote image. Please try again, or use your phone screenshot.';
+ shareButton.textContent='Try Creating Screenshot Again';
+}finally{
+ if(stage&&stage.parentNode)stage.parentNode.removeChild(stage);
+ shareButton.disabled=false;
+}
 });
 </script><script>document.getElementById("calculateSavings").addEventListener("click",()=>{document.getElementById("coverPage").hidden=true;document.getElementById("calculatorPage").hidden=false;window.scrollTo({top:0,behavior:"smooth"});});</script></body></html>
