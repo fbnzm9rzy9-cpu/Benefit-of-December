@@ -44,6 +44,20 @@ select:focus{border-color:var(--blue2);box-shadow:0 0 0 3px #1688ff25}
 .no-ex .amount small{color:#d1d9e3}
 .card-note{font-size:12px;color:var(--muted)}
 .selection{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:#0d131d;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.switcher{display:flex;gap:5px;padding:5px;background:#090f18;border:1px solid var(--line);border-radius:13px;margin:0 0 13px}
+.switcher button{flex:1;border:0;border-radius:9px;padding:12px 8px;background:transparent;color:var(--muted);font:700 13px Inter;cursor:pointer}
+.switcher button.active{background:linear-gradient(120deg,#0878e8,#28a4ff);color:white}
+.benefit-wrap{margin-top:18px;background:#101722;border:1px solid var(--line);border-radius:18px;padding:20px}
+.benefit-head{font-size:14px;font-weight:800;margin:0 0 14px}
+.benefit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.benefit{background:#0b121c;border:1px solid #26364a;border-radius:13px;padding:15px}
+.benefit h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px;color:#9ed0ff}
+.benefit.jan h3{color:#ffcf8a}
+.lineitem{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #202c3b;font-size:12px;color:var(--muted)}
+.lineitem strong{color:var(--ink);white-space:nowrap}
+.share-btn{width:100%;margin-top:15px;border:1px solid #218b68;border-radius:12px;background:linear-gradient(110deg,#087c55,#16a36e);color:white;padding:15px;font:800 14px Inter;cursor:pointer}
+.share-note{font-size:11px;color:var(--muted);text-align:center;margin:8px 0 0}
+@media(max-width:600px){.benefit-grid{grid-template-columns:1fr}.benefit-wrap{padding:16px}}
 .selection span{color:var(--muted);font-size:12px}
 .selection strong{font-size:13px;text-align:right}
 .foot{margin-top:26px;text-align:center;color:#7f8da0;font-size:11px;line-height:1.7}
@@ -71,19 +85,11 @@ select:focus{border-color:var(--blue2);box-shadow:0 0 0 3px #1688ff25}
 </section>
 <section class="results" id="results" hidden aria-live="polite">
   <div class="result-title"><h2 id="chosen">Your December savings</h2><span class="pill">DECEMBER DHAMAKA</span></div>
-  <div class="cards">
-    <article class="card">
-      <div class="card-label">With Exchange</div>
-      <div class="amount"><small>₹</small><span id="withExchange">—</span></div>
-      <div class="card-note">Total savings with exchange benefits</div>
-    </article>
-    <article class="card no-ex">
-      <div class="card-label">Without Exchange</div>
-      <div class="amount"><small>₹</small><span id="withoutExchange">—</span></div>
-      <div class="card-note">Total savings without exchange benefits</div>
-    </article>
-  </div>
+  <div class="switcher"><button type="button" class="active" id="withTab">With Exchange</button><button type="button" id="withoutTab">Without Exchange</button></div>
+  <div class="cards"><article class="card"><div class="card-label" id="savingsLabel">Savings with Exchange</div><div class="amount"><small>₹</small><span id="savingsAmount">—</span></div><div class="card-note" id="savingsNote">Total savings with exchange benefits</div></article></div>
   <div class="selection"><span>Selected variant</span><strong id="variantName">—</strong></div>
+  <section class="benefit-wrap"><h3 class="benefit-head">December vs January — where the difference comes from</h3><div class="benefit-grid"><div class="benefit"><h3>Buy in December</h3><div class="lineitem"><span>December total offers</span><strong id="decOffer">—</strong></div><div class="lineitem"><span>Offer advantage vs January</span><strong id="offerGap">—</strong></div><div class="lineitem"><span>Expected vehicle price hike</span><strong id="priceHikeDec">—</strong></div><div class="lineitem"><span>Registration increase avoided</span><strong id="regDec">—</strong></div></div><div class="benefit jan"><h3>If you buy in January</h3><div class="lineitem"><span>Tentative January offers</span><strong id="janOffer">—</strong></div><div class="lineitem"><span>Exchange value reduction*</span><strong id="exchangeDrop">—</strong></div><div class="lineitem"><span>Expected vehicle price hike*</span><strong id="priceHikeJan">—</strong></div><div class="lineitem"><span>Expected registration increase*</span><strong id="regJan">—</strong></div></div></div><p class="hint">*Expected changes as reflected in the supplied offer sheet. Exchange-related reduction applies only when exchanging a vehicle. Actual prices, registration charges and offers are subject to confirmation.</p></section>
+  <button class="share-btn" id="shareShot" type="button">Share Savings Screenshot on WhatsApp</button><p class="share-note">Your phone's share menu will open. Select WhatsApp to send the screenshot.</p>
 </section>
 </main>
 <footer class="foot"><b>NEXA · December Dhamaka Savings</b><br>Indicative savings as per the December offer data provided. Actual benefits are subject to eligibility, exchange evaluation and applicable scheme terms.</footer>
@@ -94,9 +100,14 @@ select:focus{border-color:var(--blue2);box-shadow:0 0 0 3px #1688ff25}
  const modelEl=document.getElementById('model');
  const variantEl=document.getElementById('variant');
  const results=document.getElementById('results');
- const money=n=>Number(n).toLocaleString('en-IN');
+ const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
  const rows=Array.isArray(window.SAVINGS_DATA)?window.SAVINGS_DATA:[];
+ let activeMode='exchange';
  const models=[...new Set(rows.map(x=>x[0]))];
+ const withTab=document.getElementById('withTab'),withoutTab=document.getElementById('withoutTab');
+ function renderSavings(x){document.getElementById('savingsLabel').textContent=activeMode==='exchange'?'Savings with Exchange':'Savings without Exchange';document.getElementById('savingsAmount').textContent=Number(activeMode==='exchange'?x[2]:x[3]).toLocaleString('en-IN');document.getElementById('savingsNote').textContent=activeMode==='exchange'?'Total savings including exchange-related benefits':'Total savings excluding exchange-related benefits';['decOffer','janOffer','offerGap','priceHikeDec','exchangeDrop','regDec','regJan','priceHikeJan'].forEach((id,i)=>document.getElementById(id).textContent=money([x[4],x[5],x[6],x[7],x[8],x[9],x[9],x[7]][i]));}
+ withTab.addEventListener('click',()=>{activeMode='exchange';withTab.classList.add('active');withoutTab.classList.remove('active');if(window.currentSavingsRow)renderSavings(window.currentSavingsRow);});
+ withoutTab.addEventListener('click',()=>{activeMode='without';withoutTab.classList.add('active');withTab.classList.remove('active');if(window.currentSavingsRow)renderSavings(window.currentSavingsRow);});
  models.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;modelEl.appendChild(o)});
  function clearResult(){results.hidden=true}
  modelEl.addEventListener('change',()=>{
@@ -112,12 +123,14 @@ select:focus{border-color:var(--blue2);box-shadow:0 0 0 3px #1688ff25}
    const x=rows[Number(variantEl.value)];
    if(!x){clearResult();return}
    document.getElementById('chosen').textContent=x[0]+' · December savings';
-   document.getElementById('withExchange').textContent=money(x[2]);
-   document.getElementById('withoutExchange').textContent=money(x[3]);
-   document.getElementById('variantName').textContent=x[1];
+   document.getElementById('variantName').textContent=x[1];window.currentSavingsRow=x;renderSavings(x);
    results.hidden=false;
  });
 })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+document.getElementById('shareShot').addEventListener('click',async()=>{const btn=document.getElementById('shareShot');if(!window.currentSavingsRow){alert('Please select a model and variant first.');return;}const old=btn.textContent;btn.disabled=true;btn.textContent='Preparing screenshot…';try{const c=await html2canvas(document.querySelector('.shell'),{backgroundColor:'#080b12',scale:2,useCORS:true,scrollY:-window.scrollY});const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'December-Dhamaka-Savings.png',{type:'image/png'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))await navigator.share({files:[file],title:'December Dhamaka Savings',text:'My NEXA December Dhamaka savings'});else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=file.name;a.click();URL.revokeObjectURL(u);window.open('https://wa.me/?text='+encodeURIComponent('My NEXA December Dhamaka savings: '+location.href),'_blank');alert('Screenshot downloaded. Attach it in the WhatsApp chat.');}}catch(e){if(e.name!=='AbortError')alert('Unable to share. Please try again.');}finally{btn.disabled=false;btn.textContent=old;}});
 </script>
 </body>
 </html>
