@@ -86,10 +86,16 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 @media(max-width:600px){#calculatorPage{padding-left:13px;padding-right:13px}#calculatorPage header{padding:25px 2px 21px}#calculatorPage .capture-card{padding:14px}#calculatorPage .benefit-wrap{padding:13px}}
 @media(prefers-reduced-motion:reduce){#calculatorPage *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+
+/* Use the repository campaign artwork as the calculator's visual hero */
+#calculatorPage .calculator-hero-art{position:relative;margin:0 -20px 22px;overflow:hidden;background:linear-gradient(180deg,#06152b 0%,#08264a 70%,#06152b 100%);border-bottom:1px solid #c99a43;box-shadow:0 12px 30px #0005}
+#calculatorPage .calculator-hero-art:after{content:"";position:absolute;inset:auto 0 0;height:26px;background:linear-gradient(180deg,transparent,#06152b);pointer-events:none}
+#calculatorPage .calculator-hero-art img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;object-position:center;background:transparent}
+@media(max-width:600px){#calculatorPage .calculator-hero-art{margin:0 -13px 18px}#calculatorPage .calculator-hero-art img{max-height:none}}
+
 </style></head>
 <body><section class="cover-page" id="coverPage"><img class="cover-art" src="./86c3c6f4-6638-4f6f-be97-3cc09aea8331.jpeg?v=b0d1c14b" alt="Top 7 reasons to buy a NEXA car in December 2026"><button class="cover-action" id="calculateSavings" type="button">Calculate My Savings <span aria-hidden="true">→</span></button><p class="cover-note">Explore your personalised December savings by model and variant.</p></section><div class="shell" id="calculatorPage" hidden>
-<div class="topbar"><div class="brand"><span class="brand-mark">N</span><span>NEXA</span></div><span class="valid">VALID TILL 31 DEC</span></div>
-<header><div class="kicker">A season of extraordinary value</div><h1>December Dhamaka<br><span>Savings</span></h1><p class="sub">Choose your model and variant. See what you save by bringing your new NEXA home in December.</p></header><div class="rule"></div>
+<section class="calculator-hero-art" aria-label="December Dhamaka campaign"><img src="./IMG_4849.jpeg?v=fb70dd6f" alt="December Dhamaka campaign banner"></section>
 <main><section class="selector" id="selector" aria-label="Choose your car"><div class="section-head">Find your savings</div><div class="fields"><div><label for="model">Select Model</label><select id="model"><option value="">Choose a model</option></select></div><div><label for="variant">Select Variant</label><select id="variant" disabled><option value="">Choose a variant</option></select></div></div><p class="hint">Select a model first, then choose your preferred variant.</p></section>
 <section class="results" id="results" hidden aria-live="polite"><div class="changebar"><strong id="stickyCar">Your selected car</strong><button class="change-btn" id="changeCar" type="button">Change Car ↑</button></div>
 <div id="captureCard" class="capture-card"><div class="capture-head"><div class="capture-brand">NEXA <span>· DECEMBER DHAMAKA SAVINGS</span></div><span class="quote-tag">DECEMBER OFFER</span></div>
