@@ -175,7 +175,7 @@ const rows=Array.isArray(window.SAVINGS_DATA)?window.SAVINGS_DATA:[];let activeM
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const resetShare=()=>{window.preparedSavingsFile=null;const b=document.getElementById('shareShot');b.disabled=true;b.textContent='Preparing Savings Image…';document.getElementById('shareStatus').textContent='Preparing your personalised savings image…';};
 function countTo(el,target){const start=performance.now(),from=lastAmount,duration=450;function tick(now){const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(target-from)*e).toLocaleString('en-IN');if(p<1)requestAnimationFrame(tick);else lastAmount=target;}requestAnimationFrame(tick);}
-function render(x){const amount=Number(activeMode==='exchange'?x[2]:x[3]);document.getElementById('savingsLabel').textContent=activeMode==='exchange'?'Savings with Exchange':'Savings without Exchange';document.getElementById('savingsNote').textContent=activeMode==='exchange'?'Total savings including exchange-related benefits':'Total savings excluding exchange-related benefits';countTo(document.getElementById('savingsAmount'),amount);hero.classList.toggle('no-ex',activeMode==='without');switcher.classList.toggle('without',activeMode==='without');withTab.classList.toggle('active',activeMode==='exchange');withoutTab.classList.toggle('active',activeMode==='without');
+function render(x){const amount=Number(activeMode==='exchange'?x[2]:x[3]);window.currentSavingsSnapshot={row:x,mode:activeMode,amount:amount};document.getElementById('savingsLabel').textContent=activeMode==='exchange'?'Savings with Exchange':'Savings without Exchange';document.getElementById('savingsNote').textContent=activeMode==='exchange'?'Total savings including exchange-related benefits':'Total savings excluding exchange-related benefits';countTo(document.getElementById('savingsAmount'),amount);hero.classList.toggle('no-ex',activeMode==='without');switcher.classList.toggle('without',activeMode==='without');withTab.classList.toggle('active',activeMode==='exchange');withoutTab.classList.toggle('active',activeMode==='without');
 const vals={decConsumer:x[10],decExchange:x[11],decCorporate:x[12],decOffer:x[4],janConsumer:x[13],janExchange:x[14],janCorporate:x[15],janOffer:x[5],priceHikeJan:x[7],regJan:x[9]};Object.entries(vals).forEach(([id,v])=>document.getElementById(id).textContent=money(v));
 const exchangeCells=['decExchange','janExchange','exchangeDrop'];exchangeCells.forEach(id=>{const el=document.getElementById(id);el.classList.toggle('na-value',activeMode==='without');if(activeMode==='without')el.textContent='₹0 (N/A)';});
 document.getElementById('exchangeRow').classList.toggle('na',activeMode==='without');document.getElementById('exchangeDrop').textContent=activeMode==='without'?'₹0 (N/A)':money(x[8]);
@@ -192,8 +192,20 @@ variantEl.addEventListener('change',()=>{resetShare();const x=rows[Number(varian
 window.preparedSavingsFile=null;
 const shareButton=document.getElementById('shareShot'),shareStatus=document.getElementById('shareStatus');
 let preparingQuote=false,prepareTimer=null;
+function copyComputedStyles(source,target){
+ const computed=getComputedStyle(source);
+ for(let i=0;i<computed.length;i++){
+  const property=computed[i];
+  try{target.style.setProperty(property,computed.getPropertyValue(property),computed.getPropertyPriority(property));}catch(_){}
+ }
+ if(source instanceof HTMLInputElement||source instanceof HTMLTextAreaElement)target.value=source.value;
+ if(source instanceof HTMLSelectElement)target.value=source.value;
+ const sourceChildren=source.children,targetChildren=target.children;
+ for(let i=0;i<sourceChildren.length;i++)if(targetChildren[i])copyComputedStyles(sourceChildren[i],targetChildren[i]);
+}
 async function prepareQuoteImage(){
- if(!window.currentSavingsRow||preparingQuote||window.preparedSavingsFile)return;
+ const snapshot=window.currentSavingsSnapshot;
+ if(!snapshot||preparingQuote||window.preparedSavingsFile)return;
  preparingQuote=true;shareStatus.textContent='Preparing your personalised savings image…';
  let stage=null;
  try{
@@ -201,16 +213,27 @@ async function prepareQuoteImage(){
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   const source=document.getElementById('captureCard');
   const width=Math.ceil(source.getBoundingClientRect().width);
-  stage=document.createElement('div');stage.id='calculatorPage';stage.setAttribute('aria-hidden','true');
-  stage.style.cssText='position:fixed;left:-12000px;top:0;width:'+width+'px;max-width:none!important;padding:0!important;z-index:-1;pointer-events:none;background:#06152b;overflow:visible;';
+  stage=document.createElement('div');stage.id='calculatorPage';stage.className='shell';
+  stage.setAttribute('aria-hidden','true');
+  stage.style.cssText='position:fixed!important;left:-12000px!important;top:0!important;width:'+width+'px!important;max-width:none!important;margin:0!important;padding:0!important;z-index:10!important;pointer-events:none!important;overflow:visible!important;background:#06152b!important;';
   const clone=source.cloneNode(true);clone.removeAttribute('id');
-  clone.style.cssText+=';display:block!important;position:relative!important;width:'+width+'px!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;animation:none!important;opacity:1!important;';
+  copyComputedStyles(source,clone);
+  clone.style.setProperty('display','block','important');
+  clone.style.setProperty('position','relative','important');
+  clone.style.setProperty('width',width+'px','important');
+  clone.style.setProperty('max-width','none','important');
+  clone.style.setProperty('height','auto','important');
+  clone.style.setProperty('min-height','0','important');
+  clone.style.setProperty('margin','0','important');
+  clone.style.setProperty('box-sizing','border-box','important');
+  clone.style.setProperty('overflow','visible','important');
+  clone.style.setProperty('transform','none','important');
+  clone.style.setProperty('animation','none','important');
+  clone.style.setProperty('opacity','1','important');
+  const finalAmount=clone.querySelector('#savingsAmount');
+  if(finalAmount)finalAmount.textContent=Number(snapshot.amount).toLocaleString('en-IN');
   const posterStyle=document.createElement('style');
-  posterStyle.textContent=`
-   .capture-card{width:${width}px!important;max-width:none!important;box-shadow:none!important;overflow:visible!important}
-   .card,.benefit-wrap,.capture-head,.switcher{animation:none!important;transform:none!important;opacity:1!important}
-   *{caret-color:transparent!important;scroll-behavior:auto!important}
-  `;
+  posterStyle.textContent='*{caret-color:transparent!important;scroll-behavior:auto!important;animation:none!important;transition:none!important}';
   stage.appendChild(posterStyle);stage.appendChild(clone);document.body.appendChild(stage);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const height=Math.ceil(clone.getBoundingClientRect().height);
@@ -226,7 +249,7 @@ window.scheduleQuoteImage=function(){
  window.preparedSavingsFile=null;shareButton.disabled=true;shareButton.textContent='Preparing Savings Image…';
  shareStatus.textContent='Preparing your personalised savings image…';
  if(prepareTimer)clearTimeout(prepareTimer);
- prepareTimer=setTimeout(prepareQuoteImage,120);
+ prepareTimer=setTimeout(prepareQuoteImage,650);
 };
 function downloadPrepared(){
  if(!window.preparedSavingsFile)return;
