@@ -113,9 +113,21 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 <div class="switcher" id="switcher"><button type="button" class="active" id="withTab">With Exchange</button><button type="button" id="withoutTab">Without Exchange</button></div>
 <div class="cards"><article class="card" id="heroCard"><div class="card-label" id="savingsLabel">Savings with Exchange</div><div class="amount"><small>₹</small><span id="savingsAmount">—</span></div><div class="card-note" id="savingsNote">Total savings with exchange benefits</div></article></div>
 <div class="selection"><span>Selected variant</span><strong id="variantName">—</strong></div>
-<section class="benefit-wrap"><h3 class="benefit-head">December vs January — where the difference comes from</h3><div class="benefit-grid">
-<div class="benefit"><h3>✓ Buy in December</h3><div class="lineitem"><span>December total offers</span><strong id="decOffer">—</strong></div><div class="lineitem"><span>Offer advantage vs January</span><strong id="offerGap" class="positive">—</strong></div><div class="lineitem"><span>Expected vehicle price hike</span><strong id="priceHikeDec" class="positive">—</strong></div><div class="lineitem"><span>Registration increase avoided</span><strong id="regDec" class="positive">—</strong></div></div>
-<div class="benefit jan"><h3>↗ If you buy in January</h3><div class="lineitem"><span>Tentative January offers</span><strong id="janOffer">—</strong></div><div class="lineitem" id="exchangeRow"><span>Exchange value reduction*</span><strong id="exchangeDrop" class="warning">—</strong></div><div class="lineitem"><span>Expected vehicle price hike*</span><strong id="priceHikeJan" class="warning">—</strong></div><div class="lineitem"><span>Expected registration increase*</span><strong id="regJan" class="warning">—</strong></div></div></div></section>
+<section class="benefit-wrap"><h3 class="benefit-head">December vs January — complete offer comparison</h3><div class="benefit-grid">
+<div class="benefit"><h3>✓ BUY IN DECEMBER</h3>
+<div class="lineitem"><span>Consumer offer (1–10 Dec)</span><strong id="decConsumer">—</strong></div>
+<div class="lineitem" id="decExchangeRow"><span>Exchange offer</span><strong id="decExchange">—</strong></div>
+<div class="lineitem"><span>Key corporate offers</span><strong id="decCorporate">—</strong></div>
+<div class="lineitem"><span>Total December offers</span><strong id="decOffer">—</strong></div></div>
+<div class="benefit jan"><h3>↗ IF YOU BUY IN JANUARY</h3>
+<div class="lineitem"><span>Tentative consumer offer</span><strong id="janConsumer">—</strong></div>
+<div class="lineitem" id="janExchangeRow"><span>Exchange offer</span><strong id="janExchange">—</strong></div>
+<div class="lineitem"><span>Key corporate offers</span><strong id="janCorporate">—</strong></div>
+<div class="lineitem"><span>Total January offers</span><strong id="janOffer">—</strong></div>
+<div class="lineitem"><span>Offer reduction vs December</span><strong id="offerGap" class="warning">—</strong></div>
+<div class="lineitem"><span>Expected vehicle price increase</span><strong id="priceHikeJan" class="warning">—</strong></div>
+<div class="lineitem" id="exchangeRow"><span>Exchange value reduction</span><strong id="exchangeDrop" class="warning">—</strong></div>
+<div class="lineitem"><span>Expected registration increase</span><strong id="regJan" class="warning">—</strong></div></div></div></section>
 </div>
 <button class="share-btn" id="shareShot" type="button">Create Savings Screenshot</button><p class="share-note" id="shareStatus" aria-live="polite">Create your personalised quote image, then share it on WhatsApp.</p>
 </section></main><footer class="foot"><b>December Dhamaka Savings</b><br>Offers and expected changes are subject to confirmation by the dealership.</footer></div>
@@ -127,8 +139,11 @@ const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const resetShare=()=>{window.preparedSavingsFile=null;const b=document.getElementById('shareShot');b.textContent='Create Savings Screenshot';document.getElementById('shareStatus').textContent='Create your personalised quote image, then share it on WhatsApp.';};
 function countTo(el,target){const start=performance.now(),from=lastAmount,duration=450;function tick(now){const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(target-from)*e).toLocaleString('en-IN');if(p<1)requestAnimationFrame(tick);else lastAmount=target;}requestAnimationFrame(tick);}
 function render(x){const amount=Number(activeMode==='exchange'?x[2]:x[3]);document.getElementById('savingsLabel').textContent=activeMode==='exchange'?'Savings with Exchange':'Savings without Exchange';document.getElementById('savingsNote').textContent=activeMode==='exchange'?'Total savings including exchange-related benefits':'Total savings excluding exchange-related benefits';countTo(document.getElementById('savingsAmount'),amount);hero.classList.toggle('no-ex',activeMode==='without');switcher.classList.toggle('without',activeMode==='without');withTab.classList.toggle('active',activeMode==='exchange');withoutTab.classList.toggle('active',activeMode==='without');
-const vals={decOffer:x[4],janOffer:x[5],offerGap:x[6],priceHikeDec:x[7],exchangeDrop:x[8],regDec:x[9],regJan:x[9],priceHikeJan:x[7]};Object.entries(vals).forEach(([id,v])=>document.getElementById(id).textContent=money(v));
-const exRow=document.getElementById('exchangeRow');exRow.classList.toggle('na',activeMode==='without');document.getElementById('exchangeDrop').textContent=activeMode==='without'?'₹0 (N/A)':money(x[8]);
+const vals={decConsumer:x[10],decExchange:x[11],decCorporate:x[12],decOffer:x[4],janConsumer:x[13],janExchange:x[14],janCorporate:x[15],janOffer:x[5],offerGap:x[6],priceHikeJan:x[7],exchangeDrop:x[8],regJan:x[9]};Object.entries(vals).forEach(([id,v])=>document.getElementById(id).textContent=money(v));
+document.getElementById('decExchangeRow').classList.toggle('na',activeMode==='without');
+document.getElementById('janExchangeRow').classList.toggle('na',activeMode==='without');
+document.getElementById('exchangeRow').classList.toggle('na',activeMode==='without');
+document.getElementById('exchangeDrop').textContent=activeMode==='without'?'₹0 (N/A)':money(x[8]);
 }
 function setMode(mode){if(!currentRow)return;activeMode=mode;resetShare();render(currentRow);}
 withTab.addEventListener('click',()=>setMode('exchange'));withoutTab.addEventListener('click',()=>setMode('without'));
