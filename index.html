@@ -201,9 +201,9 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 <div class="comparison-row"><div class="comparison-label">Key Corporate Offer</div><strong id="decCorporate">—</strong><strong id="janCorporate">—</strong></div>
 <div class="comparison-row total-row"><div class="comparison-label">Total Offer</div><strong id="decOffer">—</strong><strong id="janOffer">—</strong></div>
 <div class="comparison-divider"></div>
-<div class="comparison-row cost-row"><div class="comparison-label">Expected Price Increase</div><strong><span class="cost-icon icon-rise" aria-hidden="true">↗</span> —</strong><strong id="priceHikeJan">—</strong></div>
-<div class="comparison-row cost-row" id="exchangeRow"><div class="comparison-label">Exchange Value Reduction</div><strong><span class="cost-icon icon-car" aria-hidden="true">🚗</span> —</strong><strong id="exchangeDrop">—</strong></div>
-<div class="comparison-row cost-row"><div class="comparison-label">Expected Registration Increase</div><strong><span class="cost-icon icon-money" aria-hidden="true">💰</span> —</strong><strong id="regJan">—</strong></div>
+<div class="comparison-row cost-row"><div class="comparison-label">Expected Price Increase</div><strong><span class="cost-icon icon-rise" aria-hidden="true">↗</span></strong><strong id="priceHikeJan">—</strong></div>
+<div class="comparison-row cost-row" id="exchangeRow"><div class="comparison-label">Exchange Value Reduction</div><strong><span class="cost-icon icon-car" aria-hidden="true">🚗</span></strong><strong id="exchangeDrop">—</strong></div>
+<div class="comparison-row cost-row"><div class="comparison-label">Expected Registration Increase</div><strong><span class="cost-icon icon-money" aria-hidden="true">💰</span></strong><strong id="regJan">—</strong></div>
 </div></section>
 </div>
 <button class="share-btn" id="shareShot" type="button">Create Savings Screenshot</button><p class="share-note" id="shareStatus" aria-live="polite">Create your personalised quote image, then share it on WhatsApp.</p>
@@ -301,7 +301,7 @@ async function prepareQuoteImage(){
   stage.appendChild(posterStyle);stage.appendChild(clone);document.body.appendChild(stage);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const height=Math.ceil(clone.getBoundingClientRect().height);
-  const canvas=await html2canvas(clone,{backgroundColor:'#06152b',scale:2,useCORS:true,allowTaint:false,logging:false,scrollX:0,scrollY:0,width:width,height:height,windowWidth:Math.max(width,document.documentElement.clientWidth),windowHeight:Math.max(1200,height+100),imageTimeout:15000});
+  const canvas=await html2canvas(clone,{backgroundColor:'#06152b',scale:3.5,useCORS:true,allowTaint:false,logging:false,scrollX:0,scrollY:0,width:width,height:height,windowWidth:Math.max(width,document.documentElement.clientWidth),windowHeight:Math.max(1200,height+100),imageTimeout:15000});
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image export failed')),'image/png'));
   window.preparedSavingsFile=new File([blob],'December-Dhamaka-Savings.png',{type:'image/png'});
   shareButton.disabled=false;shareButton.textContent='Share Quote on WhatsApp';
