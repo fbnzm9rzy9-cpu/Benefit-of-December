@@ -230,6 +230,30 @@ async function prepareQuoteImage(){
   clone.style.setProperty('transform','none','important');
   clone.style.setProperty('animation','none','important');
   clone.style.setProperty('opacity','1','important');
+  const quoteSwitcher=clone.querySelector('.switcher');
+  if(quoteSwitcher){
+   quoteSwitcher.style.setProperty('position','relative','important');
+   quoteSwitcher.style.setProperty('isolation','isolate','important');
+   quoteSwitcher.style.setProperty('background','#041126','important');
+   quoteSwitcher.style.setProperty('border','1px solid #8c6a31','important');
+   quoteSwitcher.style.setProperty('overflow','hidden','important');
+   const activeButton=quoteSwitcher.querySelector('button.active');
+   const inactiveButton=[...quoteSwitcher.querySelectorAll('button')].find(button=>button!==activeButton);
+   if(activeButton){
+    activeButton.style.setProperty('background','linear-gradient(110deg,#a66c12,#ffe08a 50%,#c1841c)','important');
+    activeButton.style.setProperty('color','#10182a','important');
+    activeButton.style.setProperty('box-shadow','0 0 15px #ffc64d66','important');
+    activeButton.style.setProperty('border-radius','9px','important');
+    activeButton.style.setProperty('position','relative','important');
+    activeButton.style.setProperty('z-index','1','important');
+   }
+   if(inactiveButton){
+    inactiveButton.style.setProperty('background','transparent','important');
+    inactiveButton.style.setProperty('color','#b7c4d7','important');
+    inactiveButton.style.setProperty('position','relative','important');
+    inactiveButton.style.setProperty('z-index','1','important');
+   }
+  }
   const finalAmount=clone.querySelector('#savingsAmount');
   if(finalAmount)finalAmount.textContent=Number(snapshot.amount).toLocaleString('en-IN');
   const posterStyle=document.createElement('style');
