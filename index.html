@@ -124,6 +124,11 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 #calculatorPage .benefit-wrap{padding:17px}
 @media(max-width:520px){#calculatorPage .comparison-row{grid-template-columns:minmax(0,1.25fr) minmax(76px,.8fr) minmax(76px,.8fr);gap:5px;padding:11px 8px;font-size:9px}#calculatorPage .comparison-row>strong{font-size:10px}#calculatorPage .comparison-header{font-size:8px}#calculatorPage .total-row strong{font-size:11px}}
 
+
+#calculatorPage .result-title h2{font:900 clamp(14px,3.6vw,20px)/1.25 Montserrat,sans-serif;letter-spacing:.015em;color:#fff;max-width:calc(100% - 130px)}
+#calculatorPage .card-label{font-size:clamp(13px,2.8vw,17px);letter-spacing:.13em;color:#ffdc83}
+@media(max-width:480px){#calculatorPage .result-title{align-items:flex-start}#calculatorPage .result-title h2{max-width:100%;font-size:14px}#calculatorPage .result-title .pill{font-size:8px;padding:4px 6px}}
+
 </style></head>
 <body><section class="cover-page" id="coverPage"><div class="cover-visual"><img class="cover-art" src="./86c3c6f4-6638-4f6f-be97-3cc09aea8331.jpeg?v=b0d1c14b" alt="Top 7 reasons to buy a NEXA car in December 2026"><button class="cover-action" id="calculateSavings" type="button">Calculate My Savings <span aria-hidden="true">→</span></button></div></section><div class="shell" id="calculatorPage" hidden>
 <section class="calculator-hero-art" aria-label="December Dhamaka campaign"><img src="./IMG_4849.jpeg?v=fb70dd6f" alt="December Dhamaka campaign banner"></section>
@@ -131,7 +136,6 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 <section class="results" id="results" hidden aria-live="polite"><div id="captureCard" class="capture-card"><div class="result-title"><h2 id="chosen">Your December savings</h2><span class="pill">VALID TILL 31 DEC</span></div>
 <div class="switcher" id="switcher"><button type="button" class="active" id="withTab">With Exchange</button><button type="button" id="withoutTab">Without Exchange</button></div>
 <div class="cards"><article class="card" id="heroCard"><div class="card-label" id="savingsLabel">Savings with Exchange</div><div class="amount"><small>₹</small><span id="savingsAmount">—</span></div><div class="card-note" id="savingsNote">Total savings with exchange benefits</div></article></div>
-<div class="selection"><span>Selected variant</span><strong id="variantName">—</strong></div>
 <section class="benefit-wrap"><h3 class="benefit-head">December vs January — offer comparison</h3>
 <div class="comparison-table">
 <div class="comparison-row comparison-header"><div class="comparison-label"></div><div>IN DECEMBER</div><div>IN JANUARY</div></div>
@@ -163,7 +167,7 @@ function setMode(mode){if(!currentRow)return;activeMode=mode;resetShare();render
 withTab.addEventListener('click',()=>setMode('exchange'));withoutTab.addEventListener('click',()=>setMode('without'));
 const models=[...new Set(rows.map(x=>x[0]))];models.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;modelEl.appendChild(o);});
 modelEl.addEventListener('change',()=>{resetShare();currentRow=null;lastAmount=0;variantEl.innerHTML='<option value="">Choose a variant</option>';variantEl.disabled=!modelEl.value;results.hidden=true;if(!modelEl.value)return;rows.filter(x=>x[0]===modelEl.value).forEach(x=>{const o=document.createElement('option');o.value=String(rows.indexOf(x));o.textContent=x[1];variantEl.appendChild(o);});});
-variantEl.addEventListener('change',()=>{resetShare();const x=rows[Number(variantEl.value)];if(!x){results.hidden=true;currentRow=null;return;}currentRow=x;window.currentSavingsRow=x;document.getElementById('chosen').textContent=x[0]+' · December savings';document.getElementById('variantName').textContent=x[1];lastAmount=0;results.hidden=false;render(x);if(window.matchMedia('(max-width: 700px)').matches)setTimeout(()=>results.scrollIntoView({behavior:'smooth',block:'start'}),80);});
+variantEl.addEventListener('change',()=>{resetShare();const x=rows[Number(variantEl.value)];if(!x){results.hidden=true;currentRow=null;return;}currentRow=x;window.currentSavingsRow=x;document.getElementById('chosen').textContent=x[0]+' · '+x[1];lastAmount=0;results.hidden=false;render(x);if(window.matchMedia('(max-width: 700px)').matches)setTimeout(()=>results.scrollIntoView({behavior:'smooth',block:'start'}),80);});
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
