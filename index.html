@@ -286,7 +286,11 @@ shareButton.addEventListener('click',()=>{
  if(!window.currentSavingsRow){shareStatus.textContent='Please select a model and variant first.';return;}
  if(!window.preparedSavingsFile){shareStatus.textContent='Your savings image is still preparing. Please wait a moment.';return;}
  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[window.preparedSavingsFile]}))){
-  navigator.share({files:[window.preparedSavingsFile],title:'December Dhamaka Savings',text:'Your personalised December Dhamaka savings'})
+  const snapshot=window.currentSavingsSnapshot;
+ const variantName=snapshot.row[1];
+ const savingsAmount='₹'+Number(snapshot.amount||0).toLocaleString('en-IN');
+ const message='प्रिय ग्राहक\\n\\nअपनी '+variantName+' पर पाए '+savingsAmount+' की बचत।\\n\\nबुक करें अपनी नेक्सा कार आज ही।\\n\\nऑफर्स २४ दिसंबर तक।\\n\\nनियम व शर्तें लागू।';
+ navigator.share({files:[window.preparedSavingsFile],title:'December Dhamaka Savings',text:message})
    .then(()=>{shareStatus.textContent='Choose WhatsApp to send your savings quote.';})
    .catch(e=>{if(e.name==='AbortError')shareStatus.textContent='Sharing cancelled.';else{shareStatus.textContent='Sharing is unavailable here. Downloading the quote image.';downloadPrepared();}});
  }else downloadPrepared();
