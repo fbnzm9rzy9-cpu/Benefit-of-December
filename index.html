@@ -129,6 +129,23 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 #calculatorPage .card-label{font-size:clamp(13px,2.8vw,17px);letter-spacing:.13em;color:#ffdc83}
 @media(max-width:480px){#calculatorPage .result-title{align-items:flex-start}#calculatorPage .result-title h2{max-width:100%;font-size:14px}#calculatorPage .result-title .pill{font-size:8px;padding:4px 6px}}
 
+
+/* Larger, clearer December/January benefit breakdown */
+#calculatorPage .benefit-head{font:900 clamp(18px,4.2vw,24px)/1.2 Montserrat,sans-serif;letter-spacing:.025em;margin-bottom:18px}
+#calculatorPage .comparison-row{grid-template-columns:minmax(0,1.45fr) minmax(92px,.8fr) minmax(92px,.8fr);gap:9px;padding:16px 14px;font-size:14px;line-height:1.35}
+#calculatorPage .comparison-row>strong{font:800 15px Montserrat,sans-serif}
+#calculatorPage .comparison-label{font-size:14px;font-weight:700}
+#calculatorPage .comparison-header{font-size:13px;letter-spacing:.07em}
+#calculatorPage .total-row strong{font-size:17px}
+@media(max-width:520px){
+#calculatorPage .benefit-head{font-size:20px}
+#calculatorPage .comparison-row{grid-template-columns:minmax(0,1.25fr) minmax(78px,.8fr) minmax(78px,.8fr);gap:5px;padding:15px 9px;font-size:12px}
+#calculatorPage .comparison-row>strong{font-size:13px}
+#calculatorPage .comparison-label{font-size:12px;line-height:1.3}
+#calculatorPage .comparison-header{font-size:10px}
+#calculatorPage .total-row strong{font-size:14px}
+}
+
 </style></head>
 <body><section class="cover-page" id="coverPage"><div class="cover-visual"><img class="cover-art" src="./86c3c6f4-6638-4f6f-be97-3cc09aea8331.jpeg?v=b0d1c14b" alt="Top 7 reasons to buy a NEXA car in December 2026"><button class="cover-action" id="calculateSavings" type="button">Calculate My Savings <span aria-hidden="true">→</span></button></div></section><div class="shell" id="calculatorPage" hidden>
 <section class="calculator-hero-art" aria-label="December Dhamaka campaign"><img src="./IMG_4849.jpeg?v=fb70dd6f" alt="December Dhamaka campaign banner"></section>
@@ -156,71 +173,75 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 const modelEl=document.getElementById('model'),variantEl=document.getElementById('variant'),results=document.getElementById('results'),withTab=document.getElementById('withTab'),withoutTab=document.getElementById('withoutTab'),switcher=document.getElementById('switcher'),hero=document.getElementById('heroCard');
 const rows=Array.isArray(window.SAVINGS_DATA)?window.SAVINGS_DATA:[];let activeMode='exchange',currentRow=null,lastAmount=0;
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
-const resetShare=()=>{window.preparedSavingsFile=null;const b=document.getElementById('shareShot');b.textContent='Create Savings Screenshot';document.getElementById('shareStatus').textContent='Create your personalised quote image, then share it on WhatsApp.';};
+const resetShare=()=>{window.preparedSavingsFile=null;const b=document.getElementById('shareShot');b.disabled=true;b.textContent='Preparing Savings Image…';document.getElementById('shareStatus').textContent='Preparing your personalised savings image…';};
 function countTo(el,target){const start=performance.now(),from=lastAmount,duration=450;function tick(now){const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(target-from)*e).toLocaleString('en-IN');if(p<1)requestAnimationFrame(tick);else lastAmount=target;}requestAnimationFrame(tick);}
 function render(x){const amount=Number(activeMode==='exchange'?x[2]:x[3]);document.getElementById('savingsLabel').textContent=activeMode==='exchange'?'Savings with Exchange':'Savings without Exchange';document.getElementById('savingsNote').textContent=activeMode==='exchange'?'Total savings including exchange-related benefits':'Total savings excluding exchange-related benefits';countTo(document.getElementById('savingsAmount'),amount);hero.classList.toggle('no-ex',activeMode==='without');switcher.classList.toggle('without',activeMode==='without');withTab.classList.toggle('active',activeMode==='exchange');withoutTab.classList.toggle('active',activeMode==='without');
 const vals={decConsumer:x[10],decExchange:x[11],decCorporate:x[12],decOffer:x[4],janConsumer:x[13],janExchange:x[14],janCorporate:x[15],janOffer:x[5],priceHikeJan:x[7],regJan:x[9]};Object.entries(vals).forEach(([id,v])=>document.getElementById(id).textContent=money(v));
 const exchangeCells=['decExchange','janExchange','exchangeDrop'];exchangeCells.forEach(id=>{const el=document.getElementById(id);el.classList.toggle('na-value',activeMode==='without');if(activeMode==='without')el.textContent='₹0 (N/A)';});
 document.getElementById('exchangeRow').classList.toggle('na',activeMode==='without');document.getElementById('exchangeDrop').textContent=activeMode==='without'?'₹0 (N/A)':money(x[8]);
 }
-function setMode(mode){if(!currentRow)return;activeMode=mode;resetShare();render(currentRow);}
+function setMode(mode){if(!currentRow)return;activeMode=mode;resetShare();render(currentRow);if(window.scheduleQuoteImage)window.scheduleQuoteImage();}
 withTab.addEventListener('click',()=>setMode('exchange'));withoutTab.addEventListener('click',()=>setMode('without'));
 const models=[...new Set(rows.map(x=>x[0]))];models.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;modelEl.appendChild(o);});
 modelEl.addEventListener('change',()=>{resetShare();currentRow=null;lastAmount=0;variantEl.innerHTML='<option value="">Choose a variant</option>';variantEl.disabled=!modelEl.value;results.hidden=true;if(!modelEl.value)return;rows.filter(x=>x[0]===modelEl.value).forEach(x=>{const o=document.createElement('option');o.value=String(rows.indexOf(x));o.textContent=x[1];variantEl.appendChild(o);});});
-variantEl.addEventListener('change',()=>{resetShare();const x=rows[Number(variantEl.value)];if(!x){results.hidden=true;currentRow=null;return;}currentRow=x;window.currentSavingsRow=x;document.getElementById('chosen').textContent=x[0]+' · '+x[1];lastAmount=0;results.hidden=false;render(x);if(window.matchMedia('(max-width: 700px)').matches)setTimeout(()=>results.scrollIntoView({behavior:'smooth',block:'start'}),80);});
+variantEl.addEventListener('change',()=>{resetShare();const x=rows[Number(variantEl.value)];if(!x){results.hidden=true;currentRow=null;return;}currentRow=x;window.currentSavingsRow=x;document.getElementById('chosen').textContent=x[1];lastAmount=0;results.hidden=false;render(x);if(window.scheduleQuoteImage)window.scheduleQuoteImage();if(window.matchMedia('(max-width: 700px)').matches)setTimeout(()=>results.scrollIntoView({behavior:'smooth',block:'start'}),80);});
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
-window.preparedSavingsFile=null;const shareButton=document.getElementById('shareShot'),shareStatus=document.getElementById('shareStatus');
-function downloadPrepared(){if(!window.preparedSavingsFile)return;const url=URL.createObjectURL(window.preparedSavingsFile),a=document.createElement('a');a.href=url;a.download=window.preparedSavingsFile.name;document.body.appendChild(a);a.click();a.remove();shareStatus.textContent='Image downloaded. Open WhatsApp and attach December-Dhamaka-Savings.png.';setTimeout(()=>URL.revokeObjectURL(url),30000);}
-shareButton.addEventListener('click',async()=>{
-if(!window.currentSavingsRow){shareStatus.textContent='Please select a model and variant first.';return;}
-if(window.preparedSavingsFile){
+window.preparedSavingsFile=null;
+const shareButton=document.getElementById('shareShot'),shareStatus=document.getElementById('shareStatus');
+let preparingQuote=false,prepareTimer=null;
+async function prepareQuoteImage(){
+ if(!window.currentSavingsRow||preparingQuote||window.preparedSavingsFile)return;
+ preparingQuote=true;shareStatus.textContent='Preparing your personalised savings image…';
+ let stage=null;
+ try{
+  if(!window.html2canvas)throw new Error('Screenshot library unavailable');
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const source=document.getElementById('captureCard');
+  const width=Math.ceil(source.getBoundingClientRect().width);
+  stage=document.createElement('div');stage.setAttribute('aria-hidden','true');
+  stage.style.cssText='position:fixed;left:-12000px;top:0;width:'+width+'px;z-index:-1;pointer-events:none;background:#06152b;overflow:visible;';
+  const clone=source.cloneNode(true);clone.removeAttribute('id');
+  clone.style.cssText+=';display:block!important;position:relative!important;width:'+width+'px!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;animation:none!important;opacity:1!important;';
+  const posterStyle=document.createElement('style');
+  posterStyle.textContent=`
+   .capture-card{width:${width}px!important;max-width:none!important;box-shadow:none!important;overflow:visible!important}
+   .card,.benefit-wrap,.capture-head,.switcher{animation:none!important;transform:none!important;opacity:1!important}
+   *{caret-color:transparent!important;scroll-behavior:auto!important}
+  `;
+  stage.appendChild(posterStyle);stage.appendChild(clone);document.body.appendChild(stage);
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const height=Math.ceil(clone.getBoundingClientRect().height);
+  const canvas=await html2canvas(clone,{backgroundColor:'#06152b',scale:2,useCORS:true,allowTaint:false,logging:false,scrollX:0,scrollY:0,width:width,height:height,windowWidth:Math.max(width,document.documentElement.clientWidth),windowHeight:Math.max(1200,height+100),imageTimeout:15000});
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image export failed')),'image/png'));
+  window.preparedSavingsFile=new File([blob],'December-Dhamaka-Savings.png',{type:'image/png'});
+  shareButton.disabled=false;shareButton.textContent='Share Quote on WhatsApp';
+  shareStatus.textContent='Your savings image is ready to share.';
+ }catch(e){console.error('Savings poster capture failed:',e);shareStatus.textContent='Could not prepare the image. Please change the selection or reload and try again.';}
+ finally{if(stage&&stage.parentNode)stage.parentNode.removeChild(stage);preparingQuote=false;}
+}
+window.scheduleQuoteImage=function(){
+ window.preparedSavingsFile=null;shareButton.disabled=true;shareButton.textContent='Preparing Savings Image…';
+ shareStatus.textContent='Preparing your personalised savings image…';
+ if(prepareTimer)clearTimeout(prepareTimer);
+ prepareTimer=setTimeout(prepareQuoteImage,120);
+};
+function downloadPrepared(){
+ if(!window.preparedSavingsFile)return;
+ const url=URL.createObjectURL(window.preparedSavingsFile),a=document.createElement('a');
+ a.href=url;a.download=window.preparedSavingsFile.name;document.body.appendChild(a);a.click();a.remove();
+ shareStatus.textContent='Image downloaded. Open WhatsApp and attach December-Dhamaka-Savings.png.';
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+shareButton.addEventListener('click',()=>{
+ if(!window.currentSavingsRow){shareStatus.textContent='Please select a model and variant first.';return;}
+ if(!window.preparedSavingsFile){shareStatus.textContent='Your savings image is still preparing. Please wait a moment.';return;}
  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[window.preparedSavingsFile]}))){
-  try{await navigator.share({files:[window.preparedSavingsFile],title:'December Dhamaka Savings',text:'Your personalised December Dhamaka savings'});shareStatus.textContent='Share menu opened. Choose WhatsApp to send the quote.';}
-  catch(e){if(e.name==='AbortError')shareStatus.textContent='Sharing cancelled. Tap to open sharing again.';else{shareStatus.textContent='Native sharing is unavailable here. Downloading the quote image.';downloadPrepared();}}
- }else downloadPrepared();return;
-}
-shareButton.disabled=true;shareButton.innerHTML='<span class="spinner"></span>Preparing quote image…';shareStatus.textContent='Preparing a clean, full-size savings poster…';
-let stage=null;
-try{
- if(!window.html2canvas)throw new Error('Screenshot library unavailable');
- if(document.fonts&&document.fonts.ready)await document.fonts.ready;
- const source=document.getElementById('captureCard');
- // Render a detached, fixed-width poster so the screenshot is independent of
- // the phone viewport, scroll position, sticky UI and on-screen animations.
- stage=document.createElement('div');
- stage.setAttribute('aria-hidden','true');
- stage.style.cssText='position:fixed;left:-12000px;top:0;width:760px;z-index:-1;pointer-events:none;background:#06152b;overflow:visible;';
- const clone=source.cloneNode(true);
- clone.removeAttribute('id');
- clone.style.cssText+=';display:block!important;position:relative!important;width:760px!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;animation:none!important;opacity:1!important;';
- const posterStyle=document.createElement('style');
- posterStyle.textContent=`
- .capture-card{width:760px!important;max-width:none!important;padding:30px!important;border-radius:18px!important;box-shadow:none!important;overflow:visible!important}
- .cards{grid-template-columns:1fr!important}
- .benefit-grid{grid-template-columns:1fr 1fr!important;gap:14px!important}
- .benefit-wrap{break-inside:avoid}
- .card,.selection,.benefit-wrap,.capture-head,.switcher{animation:none!important;transform:none!important;opacity:1!important}
- .amount{white-space:nowrap!important}
- *{caret-color:transparent!important;scroll-behavior:auto!important}
- `;
- stage.appendChild(posterStyle);stage.appendChild(clone);document.body.appendChild(stage);
- await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- const height=Math.ceil(clone.getBoundingClientRect().height);
- const canvas=await html2canvas(clone,{backgroundColor:'#06152b',scale:2,useCORS:true,allowTaint:false,logging:false,scrollX:0,scrollY:0,width:760,height:height,windowWidth:900,windowHeight:Math.max(1200,height+100),imageTimeout:15000});
- const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image export failed')),'image/png'));
- window.preparedSavingsFile=new File([blob],'December-Dhamaka-Savings.png',{type:'image/png'});
- shareButton.textContent='Tap to Share Quote on WhatsApp';
- shareStatus.textContent='Full-size quote image is ready. Tap again and choose WhatsApp from the share menu.';
-}catch(e){
- console.error('Savings poster capture failed:',e);
- shareStatus.textContent='Could not prepare the quote image. Please try again, or use your phone screenshot.';
- shareButton.textContent='Try Creating Screenshot Again';
-}finally{
- if(stage&&stage.parentNode)stage.parentNode.removeChild(stage);
- shareButton.disabled=false;
-}
+  navigator.share({files:[window.preparedSavingsFile],title:'December Dhamaka Savings',text:'Your personalised December Dhamaka savings'})
+   .then(()=>{shareStatus.textContent='Choose WhatsApp to send your savings quote.';})
+   .catch(e=>{if(e.name==='AbortError')shareStatus.textContent='Sharing cancelled.';else{shareStatus.textContent='Sharing is unavailable here. Downloading the quote image.';downloadPrepared();}});
+ }else downloadPrepared();
 });
 </script><script>document.getElementById("calculateSavings").addEventListener("click",()=>{document.getElementById("coverPage").hidden=true;document.getElementById("calculatorPage").hidden=false;window.scrollTo({top:0,behavior:"smooth"});});</script></body></html>
