@@ -294,6 +294,18 @@ async function prepareQuoteImage(){
     inactiveButton.style.setProperty('z-index','1','important');
    }
   }
+  const amountNode=clone.querySelector('.amount');
+  if(amountNode){
+   amountNode.style.setProperty('background','none','important');
+   amountNode.style.setProperty('background-image','none','important');
+   amountNode.style.setProperty('-webkit-background-clip','border-box','important');
+   amountNode.style.setProperty('background-clip','border-box','important');
+   amountNode.style.setProperty('-webkit-text-fill-color','#ffdf75','important');
+   amountNode.style.setProperty('color','#ffdf75','important');
+   amountNode.style.setProperty('filter','drop-shadow(0 3px 8px #e6a83255)','important');
+   const rupee=amountNode.querySelector('small');
+   if(rupee){rupee.style.setProperty('-webkit-text-fill-color','#ffd66e','important');rupee.style.setProperty('color','#ffd66e','important');}
+  }
   const finalAmount=clone.querySelector('#savingsAmount');
   if(finalAmount)finalAmount.textContent=Number(snapshot.amount).toLocaleString('en-IN');
   const posterStyle=document.createElement('style');
