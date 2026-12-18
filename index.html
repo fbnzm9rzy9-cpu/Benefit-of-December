@@ -201,8 +201,8 @@ async function prepareQuoteImage(){
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   const source=document.getElementById('captureCard');
   const width=Math.ceil(source.getBoundingClientRect().width);
-  stage=document.createElement('div');stage.setAttribute('aria-hidden','true');
-  stage.style.cssText='position:fixed;left:-12000px;top:0;width:'+width+'px;z-index:-1;pointer-events:none;background:#06152b;overflow:visible;';
+  stage=document.createElement('div');stage.id='calculatorPage';stage.setAttribute('aria-hidden','true');
+  stage.style.cssText='position:fixed;left:-12000px;top:0;width:'+width+'px;max-width:none!important;padding:0!important;z-index:-1;pointer-events:none;background:#06152b;overflow:visible;';
   const clone=source.cloneNode(true);clone.removeAttribute('id');
   clone.style.cssText+=';display:block!important;position:relative!important;width:'+width+'px!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;transform:none!important;animation:none!important;opacity:1!important;';
   const posterStyle=document.createElement('style');
