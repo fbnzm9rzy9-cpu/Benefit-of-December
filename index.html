@@ -187,6 +187,7 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 @media(prefers-reduced-motion:reduce){#calculatorPage .cost-icon,#calculatorPage .card.bang{animation:none!important}}
 
 .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.fields>div{min-width:0}@media(max-width:600px){.fields{grid-template-columns:1fr}}.comparison-row[hidden]{display:none!important}
+.switcher button:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(1)}
 </style></head>
 <body><section class="cover-page" id="coverPage"><div class="cover-visual"><img class="cover-art" src="./86c3c6f4-6638-4f6f-be97-3cc09aea8331.jpeg?v=b0d1c14b" alt="Top 7 reasons to buy a NEXA car in December 2026"><button class="cover-action" id="calculateSavings" type="button">Calculate My Savings <span aria-hidden="true">→</span></button></div></section><div class="shell" id="calculatorPage" hidden>
 <section class="calculator-hero-art" aria-label="December Dhamaka campaign"><img src="./IMG_4849.jpeg?v=fb70dd6f" alt="December Dhamaka campaign banner"></section>
@@ -256,6 +257,7 @@ withTab.addEventListener('click',()=>setMode('exchange'));withoutTab.addEventLis
 const models=[...new Set(rows.map(x=>x[0]))];models.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;modelEl.appendChild(o);});
 function tryShowResults(){
  if(!currentRow||!exchangeEl.value||!msilEl.value){results.hidden=true;selectionHint.textContent='Select a model, variant and answer both exchange questions to calculate your savings.';return;}
+ if(exchangeEl.value==='no'){activeMode='without';withTab.disabled=true;}else{withTab.disabled=false;}
  results.hidden=false;selectionHint.textContent='Your savings are calculated using the selected exchange eligibility.';
  resetShare();render(currentRow);if(window.scheduleQuoteImage)window.scheduleQuoteImage();
  if(window.matchMedia('(max-width: 700px)').matches)setTimeout(()=>results.scrollIntoView({behavior:'smooth',block:'start'}),80);
