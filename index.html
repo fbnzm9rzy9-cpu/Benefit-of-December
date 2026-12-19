@@ -195,7 +195,7 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 </style></head>
 <body><section class="cover-page" id="coverPage"><div class="cover-visual"><img class="cover-art" src="./86c3c6f4-6638-4f6f-be97-3cc09aea8331.jpeg?v=b0d1c14b" alt="Top 7 reasons to buy a NEXA car in December 2026"><button class="cover-action" id="calculateSavings" type="button">Calculate My Savings <span aria-hidden="true">→</span></button></div></section><div class="shell" id="calculatorPage" hidden>
 <section class="calculator-hero-art" aria-label="December Dhamaka campaign"><img src="./IMG_4849.jpeg?v=fb70dd6f" alt="December Dhamaka campaign banner"></section>
-<main><section class="selector" id="selector" aria-label="Choose your car"><div class="section-head">Find your savings</div><div class="fields"><div><label for="model">Select Model</label><select id="model"><option value="">Choose a model</option></select></div><div><label for="variant">Select Variant</label><select id="variant" disabled><option value="">Choose a variant</option></select></div><div><label for="exchangeVehicle">Do you have a vehicle to exchange?</label><select id="exchangeVehicle"><option value="">Select Yes or No</option><option value="yes">Yes</option><option value="no">No</option></select></div><div><label for="msilMake">Is your exchange vehicle MSIL make?</label><select id="msilMake"><option value="">Select Yes or No</option><option value="yes">Yes</option><option value="no">No</option></select></div></div><p class="hint" id="selectionHint">Select a model, variant and answer both exchange questions to calculate your savings.</p></section>
+<main><section class="selector" id="selector" aria-label="Choose your car"><div class="section-head">Find your savings</div><div class="fields"><div><label for="model">Select Model</label><select id="model"><option value="">Choose a model</option></select></div><div><label for="variant">Select Variant</label><select id="variant" disabled><option value="">Choose a variant</option></select></div><div><label for="exchangeVehicle">Do you have a vehicle to exchange?</label><select id="exchangeVehicle"><option value="">Select Yes or No</option><option value="yes">Yes</option><option value="no">No</option></select></div><div id="msilField" hidden><label for="msilMake">Is your exchange vehicle MSIL make?</label><select id="msilMake"><option value="">Select Yes or No</option><option value="yes">Yes</option><option value="no">No</option></select></div></div><p class="hint" id="selectionHint">Select a model, variant and answer both exchange questions to calculate your savings.</p></section>
 <section class="results" id="results" hidden aria-live="polite"><div id="captureCard" class="capture-card"><div class="result-title"><h2 id="chosen">Your December savings</h2><span class="pill">VALID TILL 24 DEC</span></div>
 <div class="cards"><article class="card" id="heroCard"><div class="card-label" id="savingsLabel">My Savings</div><div class="amount"><small>₹</small><span id="savingsAmount">—</span></div></article></div>
 <section class="benefit-wrap"><h3 class="benefit-head">Benefits of Buying in December</h3>
@@ -256,7 +256,7 @@ function render(x){
 }
 const models=[...new Set(rows.map(x=>x[0]))];models.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;modelEl.appendChild(o);});
 function tryShowResults(){
- if(!currentRow||!exchangeEl.value||!msilEl.value){results.hidden=true;selectionHint.textContent='Select a model, variant and answer both exchange questions to calculate your savings.';return;}
+ if(!currentRow||!exchangeEl.value||(exchangeEl.value==='yes'&&!msilEl.value)){results.hidden=true;selectionHint.textContent='Select a model and variant, then confirm your exchange eligibility.';return;}
  activeMode=exchangeEl.value==='yes'?'exchange':'without';
  results.hidden=false;selectionHint.textContent='Your savings are calculated using the selected exchange eligibility.';
  resetShare();render(currentRow);if(window.scheduleQuoteImage)window.scheduleQuoteImage();
@@ -264,7 +264,7 @@ function tryShowResults(){
 }
 modelEl.addEventListener('change',()=>{resetShare();currentRow=null;lastAmount=0;variantEl.innerHTML='<option value="">Choose a variant</option>';variantEl.disabled=!modelEl.value;results.hidden=true;if(!modelEl.value)return;rows.filter(x=>x[0]===modelEl.value).forEach(x=>{const o=document.createElement('option');o.value=String(rows.indexOf(x));o.textContent=x[1];variantEl.appendChild(o);});});
 variantEl.addEventListener('change',()=>{resetShare();const x=rows[Number(variantEl.value)];if(!x){results.hidden=true;currentRow=null;return;}currentRow=x;window.currentSavingsRow=x;document.getElementById('chosen').textContent=x[1];lastAmount=0;tryShowResults();});
-exchangeEl.addEventListener('change',tryShowResults);msilEl.addEventListener('change',tryShowResults);})();
+exchangeEl.addEventListener('change',()=>{const hasExchange=exchangeEl.value==='yes';document.getElementById('msilField').hidden=!hasExchange;if(!hasExchange)msilEl.value='no';else msilEl.value='';tryShowResults();});msilEl.addEventListener('change',tryShowResults);})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
