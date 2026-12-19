@@ -222,13 +222,13 @@ function selectedEligibility(){return {exchange:exchangeEl.value==='yes',msil:ms
 function updateComparisonRow(id,dec,jan){const row=document.getElementById(id);row.hidden=Number(dec)<=0;row.querySelectorAll('strong')[0].textContent=money(dec);row.querySelectorAll('strong')[1].textContent=money(jan);}
 function render(x){
  const eligibility=selectedEligibility();
- const decExchange=eligibility.exchange?Number(x[16]||0):0;
- const decSmart=eligibility.exchange?Number(x[17]||0):0;
- const decLoyalty=eligibility.exchange&&eligibility.msil?Number(x[18]||0):0;
- const janExchange=eligibility.exchange?Number(x[19]||0):0;
- const janSmart=eligibility.exchange?Number(x[20]||0):0;
- const janLoyalty=eligibility.exchange&&eligibility.msil?Number(x[21]||0):0;
- const decConsumer=Number(x[10]||0),janConsumer=Number(x[13]||0),decCorporate=Number(x[12]||0),janCorporate=Number(x[15]||0);
+ const decExchange=eligibility.exchange?Number(x[11]||0):0;
+ const decSmart=eligibility.exchange?Number(x[12]||0):0;
+ const decLoyalty=eligibility.exchange&&eligibility.msil?Number(x[13]||0):0;
+ const janExchange=eligibility.exchange?Number(x[16]||0):0;
+ const janSmart=eligibility.exchange?Number(x[17]||0):0;
+ const janLoyalty=eligibility.exchange&&eligibility.msil?Number(x[18]||0):0;
+ const decConsumer=Number(x[10]||0),janConsumer=Number(x[15]||0),decCorporate=Number(x[14]||0),janCorporate=Number(x[19]||0);
  const decTotal=decConsumer+decExchange+decSmart+decLoyalty+decCorporate;
  const janTotal=janConsumer+janExchange+janSmart+janLoyalty+janCorporate;
  const offerReduction=decTotal-janTotal;
