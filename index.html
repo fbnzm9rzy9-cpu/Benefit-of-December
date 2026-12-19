@@ -193,7 +193,6 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 <section class="calculator-hero-art" aria-label="December Dhamaka campaign"><img src="./IMG_4849.jpeg?v=fb70dd6f" alt="December Dhamaka campaign banner"></section>
 <main><section class="selector" id="selector" aria-label="Choose your car"><div class="section-head">Find your savings</div><div class="fields"><div><label for="model">Select Model</label><select id="model"><option value="">Choose a model</option></select></div><div><label for="variant">Select Variant</label><select id="variant" disabled><option value="">Choose a variant</option></select></div><div><label for="exchangeVehicle">Do you have a vehicle to exchange?</label><select id="exchangeVehicle"><option value="">Select Yes or No</option><option value="yes">Yes</option><option value="no">No</option></select></div><div><label for="msilMake">Is your exchange vehicle MSIL make?</label><select id="msilMake"><option value="">Select Yes or No</option><option value="yes">Yes</option><option value="no">No</option></select></div></div><p class="hint" id="selectionHint">Select a model, variant and answer both exchange questions to calculate your savings.</p></section>
 <section class="results" id="results" hidden aria-live="polite"><div id="captureCard" class="capture-card"><div class="result-title"><h2 id="chosen">Your December savings</h2><span class="pill">VALID TILL 24 DEC</span></div>
-<div class="switcher" id="switcher"><button type="button" class="active" id="withTab">With Exchange</button><button type="button" id="withoutTab">Without Exchange</button></div>
 <div class="cards"><article class="card" id="heroCard"><div class="card-label" id="savingsLabel">Savings with Exchange</div><div class="amount"><small>₹</small><span id="savingsAmount">—</span></div><div class="card-note" id="savingsNote">Total savings with exchange benefits</div></article></div>
 <section class="benefit-wrap"><h3 class="benefit-head">Benefits of Buying in December</h3>
 <div class="comparison-table">
@@ -214,7 +213,7 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 </section></main><footer class="foot"><b>December Dhamaka Savings</b><br>Offers and expected changes are subject to confirmation by the dealership.</footer></div>
 <script src="./data.js"></script><script>
 (function(){
-const modelEl=document.getElementById('model'),variantEl=document.getElementById('variant'),exchangeEl=document.getElementById('exchangeVehicle'),msilEl=document.getElementById('msilMake'),selectionHint=document.getElementById('selectionHint'),results=document.getElementById('results'),withTab=document.getElementById('withTab'),withoutTab=document.getElementById('withoutTab'),switcher=document.getElementById('switcher'),hero=document.getElementById('heroCard');
+const modelEl=document.getElementById('model'),variantEl=document.getElementById('variant'),exchangeEl=document.getElementById('exchangeVehicle'),msilEl=document.getElementById('msilMake'),selectionHint=document.getElementById('selectionHint'),results=document.getElementById('results'),hero=document.getElementById('heroCard');
 const rows=Array.isArray(window.SAVINGS_DATA)?window.SAVINGS_DATA:[];let activeMode='exchange',currentRow=null,lastAmount=0;
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const resetShare=()=>{window.preparedSavingsFile=null;const b=document.getElementById('shareShot');b.disabled=true;b.textContent='Preparing Savings Image…';document.getElementById('shareStatus').textContent='Preparing your personalised savings image…';};
@@ -242,7 +241,7 @@ function render(x){
  document.getElementById('savingsNote').textContent=activeMode==='exchange'?'Total savings including eligible exchange benefits':'Total savings excluding exchange benefits';
  countTo(document.getElementById('savingsAmount'),amount);
  hero.classList.remove('bang');void hero.offsetWidth;hero.classList.add('bang');hero.classList.toggle('no-ex',activeMode==='without');
- switcher.classList.toggle('without',activeMode==='without');withTab.classList.toggle('active',activeMode==='exchange');withoutTab.classList.toggle('active',activeMode==='without');
+ 
  updateComparisonRow('rowConsumer',decConsumer,janConsumer);
  updateComparisonRow('rowExchangeBonus',decExchange,janExchange);
  updateComparisonRow('rowSmartBonus',decSmart,janSmart);
@@ -252,12 +251,10 @@ function render(x){
  document.getElementById('priceHikeJan').textContent=money(priceHike);document.getElementById('exchangeDrop').textContent=eligibility.exchange?money(exchangeReduction):'₹0 (N/A)';document.getElementById('exchangeRow').hidden=!eligibility.exchange;
  document.getElementById('regJan').textContent=money(registration);
 }
-function setMode(mode){if(!currentRow)return;activeMode=mode;resetShare();render(currentRow);if(window.scheduleQuoteImage)window.scheduleQuoteImage();}
-withTab.addEventListener('click',()=>setMode('exchange'));withoutTab.addEventListener('click',()=>setMode('without'));
 const models=[...new Set(rows.map(x=>x[0]))];models.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;modelEl.appendChild(o);});
 function tryShowResults(){
  if(!currentRow||!exchangeEl.value||!msilEl.value){results.hidden=true;selectionHint.textContent='Select a model, variant and answer both exchange questions to calculate your savings.';return;}
- if(exchangeEl.value==='no'){activeMode='without';withTab.disabled=true;}else{withTab.disabled=false;}
+ activeMode=exchangeEl.value==='yes'?'exchange':'without';
  results.hidden=false;selectionHint.textContent='Your savings are calculated using the selected exchange eligibility.';
  resetShare();render(currentRow);if(window.scheduleQuoteImage)window.scheduleQuoteImage();
  if(window.matchMedia('(max-width: 700px)').matches)setTimeout(()=>results.scrollIntoView({behavior:'smooth',block:'start'}),80);
