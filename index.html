@@ -186,19 +186,22 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 @keyframes savingsBang{0%{opacity:.55;transform:scale(.88)}58%{opacity:1;transform:scale(1.055)}78%{transform:scale(.985)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#calculatorPage .cost-icon,#calculatorPage .card.bang{animation:none!important}}
 
+.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.fields>div{min-width:0}@media(max-width:600px){.fields{grid-template-columns:1fr}}.comparison-row[hidden]{display:none!important}
 </style></head>
 <body><section class="cover-page" id="coverPage"><div class="cover-visual"><img class="cover-art" src="./86c3c6f4-6638-4f6f-be97-3cc09aea8331.jpeg?v=b0d1c14b" alt="Top 7 reasons to buy a NEXA car in December 2026"><button class="cover-action" id="calculateSavings" type="button">Calculate My Savings <span aria-hidden="true">→</span></button></div></section><div class="shell" id="calculatorPage" hidden>
 <section class="calculator-hero-art" aria-label="December Dhamaka campaign"><img src="./IMG_4849.jpeg?v=fb70dd6f" alt="December Dhamaka campaign banner"></section>
-<main><section class="selector" id="selector" aria-label="Choose your car"><div class="section-head">Find your savings</div><div class="fields"><div><label for="model">Select Model</label><select id="model"><option value="">Choose a model</option></select></div><div><label for="variant">Select Variant</label><select id="variant" disabled><option value="">Choose a variant</option></select></div></div><p class="hint">Select a model first, then choose your preferred variant.</p></section>
+<main><section class="selector" id="selector" aria-label="Choose your car"><div class="section-head">Find your savings</div><div class="fields"><div><label for="model">Select Model</label><select id="model"><option value="">Choose a model</option></select></div><div><label for="variant">Select Variant</label><select id="variant" disabled><option value="">Choose a variant</option></select></div><div><label for="exchangeVehicle">Do you have a vehicle to exchange?</label><select id="exchangeVehicle"><option value="">Select Yes or No</option><option value="yes">Yes</option><option value="no">No</option></select></div><div><label for="msilMake">Is your exchange vehicle MSIL make?</label><select id="msilMake"><option value="">Select Yes or No</option><option value="yes">Yes</option><option value="no">No</option></select></div></div><p class="hint" id="selectionHint">Select a model, variant and answer both exchange questions to calculate your savings.</p></section>
 <section class="results" id="results" hidden aria-live="polite"><div id="captureCard" class="capture-card"><div class="result-title"><h2 id="chosen">Your December savings</h2><span class="pill">VALID TILL 24 DEC</span></div>
 <div class="switcher" id="switcher"><button type="button" class="active" id="withTab">With Exchange</button><button type="button" id="withoutTab">Without Exchange</button></div>
 <div class="cards"><article class="card" id="heroCard"><div class="card-label" id="savingsLabel">Savings with Exchange</div><div class="amount"><small>₹</small><span id="savingsAmount">—</span></div><div class="card-note" id="savingsNote">Total savings with exchange benefits</div></article></div>
 <section class="benefit-wrap"><h3 class="benefit-head">Benefits of Buying in December</h3>
 <div class="comparison-table">
 <div class="comparison-row comparison-header"><div class="comparison-label"></div><div>DECEMBER</div><div>JANUARY</div></div>
-<div class="comparison-row"><div class="comparison-label">Offers</div><strong id="decConsumer">—</strong><strong id="janConsumer">—</strong></div>
-<div class="comparison-row"><div class="comparison-label">Exchange Offers</div><strong id="decExchange">—</strong><strong id="janExchange">—</strong></div>
-<div class="comparison-row"><div class="comparison-label">Key Corporate Offer</div><strong id="decCorporate">—</strong><strong id="janCorporate">—</strong></div>
+<div class="comparison-row" id="rowConsumer"><div class="comparison-label">Offers</div><strong id="decConsumer">—</strong><strong id="janConsumer">—</strong></div>
+<div class="comparison-row" id="rowExchangeBonus"><div class="comparison-label">Exchange Bonus</div><strong id="decExchangeBonus">—</strong><strong id="janExchangeBonus">—</strong></div>
+<div class="comparison-row" id="rowSmartBonus"><div class="comparison-label">Smart Exchange Bonus</div><strong id="decSmartBonus">—</strong><strong id="janSmartBonus">—</strong></div>
+<div class="comparison-row" id="rowLoyaltyBonus"><div class="comparison-label">Loyalty Exchange Bonus</div><strong id="decLoyaltyBonus">—</strong><strong id="janLoyaltyBonus">—</strong></div>
+<div class="comparison-row" id="rowCorporate"><div class="comparison-label">Key Corporate Offer</div><strong id="decCorporate">—</strong><strong id="janCorporate">—</strong></div>
 <div class="comparison-row total-row"><div class="comparison-label">Total Offer</div><strong id="decOffer">—</strong><strong id="janOffer">—</strong></div>
 <div class="comparison-divider"></div>
 <div class="comparison-row cost-row"><div class="comparison-label">Expected Price Increase</div><strong><span class="cost-icon icon-rise" aria-hidden="true">↗</span></strong><strong id="priceHikeJan">—</strong></div>
@@ -210,22 +213,56 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 </section></main><footer class="foot"><b>December Dhamaka Savings</b><br>Offers and expected changes are subject to confirmation by the dealership.</footer></div>
 <script src="./data.js"></script><script>
 (function(){
-const modelEl=document.getElementById('model'),variantEl=document.getElementById('variant'),results=document.getElementById('results'),withTab=document.getElementById('withTab'),withoutTab=document.getElementById('withoutTab'),switcher=document.getElementById('switcher'),hero=document.getElementById('heroCard');
+const modelEl=document.getElementById('model'),variantEl=document.getElementById('variant'),exchangeEl=document.getElementById('exchangeVehicle'),msilEl=document.getElementById('msilMake'),selectionHint=document.getElementById('selectionHint'),results=document.getElementById('results'),withTab=document.getElementById('withTab'),withoutTab=document.getElementById('withoutTab'),switcher=document.getElementById('switcher'),hero=document.getElementById('heroCard');
 const rows=Array.isArray(window.SAVINGS_DATA)?window.SAVINGS_DATA:[];let activeMode='exchange',currentRow=null,lastAmount=0;
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const resetShare=()=>{window.preparedSavingsFile=null;const b=document.getElementById('shareShot');b.disabled=true;b.textContent='Preparing Savings Image…';document.getElementById('shareStatus').textContent='Preparing your personalised savings image…';};
 function countTo(el,target){const start=performance.now(),from=lastAmount,duration=450;function tick(now){const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(target-from)*e).toLocaleString('en-IN');if(p<1)requestAnimationFrame(tick);else lastAmount=target;}requestAnimationFrame(tick);}
-function render(x){const amount=Number(activeMode==='exchange'?x[2]:x[3]);window.currentSavingsSnapshot={row:x,mode:activeMode,amount:amount};document.getElementById('savingsLabel').textContent=activeMode==='exchange'?'Savings with Exchange':'Savings without Exchange';document.getElementById('savingsNote').textContent=activeMode==='exchange'?'Total savings including exchange-related benefits':'Total savings excluding exchange-related benefits';countTo(document.getElementById('savingsAmount'),amount);hero.classList.remove('bang');void hero.offsetWidth;hero.classList.add('bang');hero.classList.toggle('no-ex',activeMode==='without');switcher.classList.toggle('without',activeMode==='without');withTab.classList.toggle('active',activeMode==='exchange');withoutTab.classList.toggle('active',activeMode==='without');
-const vals={decConsumer:x[10],decExchange:x[11],decCorporate:x[12],decOffer:x[4],janConsumer:x[13],janExchange:x[14],janCorporate:x[15],janOffer:x[5],priceHikeJan:x[7],regJan:x[9]};Object.entries(vals).forEach(([id,v])=>document.getElementById(id).textContent=money(v));
-const exchangeCells=['decExchange','janExchange','exchangeDrop'];exchangeCells.forEach(id=>{const el=document.getElementById(id);el.classList.toggle('na-value',activeMode==='without');if(activeMode==='without')el.textContent='₹0 (N/A)';});
-document.getElementById('exchangeRow').classList.toggle('na',activeMode==='without');document.getElementById('exchangeDrop').textContent=activeMode==='without'?'₹0 (N/A)':money(x[8]);
+function selectedEligibility(){return {exchange:exchangeEl.value==='yes',msil:msilEl.value==='yes'};}
+function updateComparisonRow(id,dec,jan){const row=document.getElementById(id);row.hidden=Number(dec)<=0;row.querySelectorAll('strong')[0].textContent=money(dec);row.querySelectorAll('strong')[1].textContent=money(jan);}
+function render(x){
+ const eligibility=selectedEligibility();
+ const decExchange=eligibility.exchange?Number(x[16]||0):0;
+ const decSmart=eligibility.exchange?Number(x[17]||0):0;
+ const decLoyalty=eligibility.exchange&&eligibility.msil?Number(x[18]||0):0;
+ const janExchange=eligibility.exchange?Number(x[19]||0):0;
+ const janSmart=eligibility.exchange?Number(x[20]||0):0;
+ const janLoyalty=eligibility.exchange&&eligibility.msil?Number(x[21]||0):0;
+ const decConsumer=Number(x[10]||0),janConsumer=Number(x[13]||0),decCorporate=Number(x[12]||0),janCorporate=Number(x[15]||0);
+ const decTotal=decConsumer+decExchange+decSmart+decLoyalty+decCorporate;
+ const janTotal=janConsumer+janExchange+janSmart+janLoyalty+janCorporate;
+ const offerReduction=decTotal-janTotal;
+ const priceHike=Number(x[7]||0),exchangeReduction=eligibility.exchange?Number(x[8]||0):0,registration=Number(x[9]||0);
+ const withoutAmount=offerReduction+priceHike+registration;
+ const withAmount=withoutAmount+exchangeReduction;
+ const amount=activeMode==='exchange'?withAmount:withoutAmount;
+ window.currentSavingsSnapshot={row:x,mode:activeMode,amount:amount,exchange:eligibility.exchange,msil:eligibility.msil};
+ document.getElementById('savingsLabel').textContent=activeMode==='exchange'?'Savings with Exchange':'Savings without Exchange';
+ document.getElementById('savingsNote').textContent=activeMode==='exchange'?'Total savings including eligible exchange benefits':'Total savings excluding exchange benefits';
+ countTo(document.getElementById('savingsAmount'),amount);
+ hero.classList.remove('bang');void hero.offsetWidth;hero.classList.add('bang');hero.classList.toggle('no-ex',activeMode==='without');
+ switcher.classList.toggle('without',activeMode==='without');withTab.classList.toggle('active',activeMode==='exchange');withoutTab.classList.toggle('active',activeMode==='without');
+ updateComparisonRow('rowConsumer',decConsumer,janConsumer);
+ updateComparisonRow('rowExchangeBonus',decExchange,janExchange);
+ updateComparisonRow('rowSmartBonus',decSmart,janSmart);
+ updateComparisonRow('rowLoyaltyBonus',decLoyalty,janLoyalty);
+ updateComparisonRow('rowCorporate',decCorporate,janCorporate);
+ document.getElementById('decOffer').textContent=money(decTotal);document.getElementById('janOffer').textContent=money(janTotal);
+ document.getElementById('priceHikeJan').textContent=money(priceHike);document.getElementById('exchangeDrop').textContent=eligibility.exchange?money(exchangeReduction):'₹0 (N/A)';document.getElementById('exchangeRow').hidden=!eligibility.exchange;
+ document.getElementById('regJan').textContent=money(registration);
 }
 function setMode(mode){if(!currentRow)return;activeMode=mode;resetShare();render(currentRow);if(window.scheduleQuoteImage)window.scheduleQuoteImage();}
 withTab.addEventListener('click',()=>setMode('exchange'));withoutTab.addEventListener('click',()=>setMode('without'));
 const models=[...new Set(rows.map(x=>x[0]))];models.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;modelEl.appendChild(o);});
+function tryShowResults(){
+ if(!currentRow||!exchangeEl.value||!msilEl.value){results.hidden=true;selectionHint.textContent='Select a model, variant and answer both exchange questions to calculate your savings.';return;}
+ results.hidden=false;selectionHint.textContent='Your savings are calculated using the selected exchange eligibility.';
+ resetShare();render(currentRow);if(window.scheduleQuoteImage)window.scheduleQuoteImage();
+ if(window.matchMedia('(max-width: 700px)').matches)setTimeout(()=>results.scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
 modelEl.addEventListener('change',()=>{resetShare();currentRow=null;lastAmount=0;variantEl.innerHTML='<option value="">Choose a variant</option>';variantEl.disabled=!modelEl.value;results.hidden=true;if(!modelEl.value)return;rows.filter(x=>x[0]===modelEl.value).forEach(x=>{const o=document.createElement('option');o.value=String(rows.indexOf(x));o.textContent=x[1];variantEl.appendChild(o);});});
-variantEl.addEventListener('change',()=>{resetShare();const x=rows[Number(variantEl.value)];if(!x){results.hidden=true;currentRow=null;return;}currentRow=x;window.currentSavingsRow=x;document.getElementById('chosen').textContent=x[1];lastAmount=0;results.hidden=false;render(x);if(window.scheduleQuoteImage)window.scheduleQuoteImage();if(window.matchMedia('(max-width: 700px)').matches)setTimeout(()=>results.scrollIntoView({behavior:'smooth',block:'start'}),80);});
-})();
+variantEl.addEventListener('change',()=>{resetShare();const x=rows[Number(variantEl.value)];if(!x){results.hidden=true;currentRow=null;return;}currentRow=x;window.currentSavingsRow=x;document.getElementById('chosen').textContent=x[1];lastAmount=0;tryShowResults();});
+exchangeEl.addEventListener('change',tryShowResults);msilEl.addEventListener('change',tryShowResults);})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
