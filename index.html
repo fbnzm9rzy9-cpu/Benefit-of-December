@@ -119,6 +119,10 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 #calculatorPage .total-row strong{color:#ffdc83;font-size:14px}
 #calculatorPage .comparison-divider{height:8px;background:linear-gradient(90deg,#c18b32,#f4d37b,#c18b32);opacity:.8}
 #calculatorPage .comparison-row.cost-row{background:#0b1b30}
+#calculatorPage .comparison-row.cost-row{grid-template-columns:minmax(0,1fr) 48px minmax(88px,.8fr);gap:6px}
+#calculatorPage .comparison-row.cost-row>strong:nth-child(2){text-align:left;justify-self:start}
+@media(max-width:520px){#calculatorPage .comparison-row.cost-row{grid-template-columns:minmax(0,1fr) 34px minmax(76px,.8fr);gap:4px}}
+
 #calculatorPage .cost-row strong:last-child{color:#ffc878}
 #calculatorPage .comparison-row .na-value{opacity:.35;text-decoration:line-through}
 #calculatorPage .benefit-wrap{padding:17px}
