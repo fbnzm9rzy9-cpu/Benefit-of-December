@@ -241,7 +241,7 @@ function render(x){
  const withAmount=withoutAmount+exchangeReduction;
  const amount=activeMode==='exchange'?withAmount:withoutAmount;
  window.currentSavingsSnapshot={row:x,mode:activeMode,amount:amount,exchange:eligibility.exchange,msil:eligibility.msil};
- document.getElementById('savingsLabel').textContent=activeMode==='exchange'?'Savings with Exchange':'Savings without Exchange';
+ document.getElementById('savingsLabel').textContent='My Savings';
  countTo(document.getElementById('savingsAmount'),amount);
  hero.classList.remove('bang');void hero.offsetWidth;hero.classList.add('bang');hero.classList.toggle('no-ex',activeMode==='without');
  
