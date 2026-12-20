@@ -223,7 +223,7 @@ const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const resetShare=()=>{window.preparedSavingsFile=null;const b=document.getElementById('shareShot');b.disabled=true;b.textContent='Preparing Savings Image…';document.getElementById('shareStatus').textContent='Preparing your personalised savings image…';};
 function countTo(el,target){const start=performance.now(),from=lastAmount,duration=450;function tick(now){const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(target-from)*e).toLocaleString('en-IN');if(p<1)requestAnimationFrame(tick);else lastAmount=target;}requestAnimationFrame(tick);}
 function selectedEligibility(){return {exchange:exchangeEl.value==='yes',msil:msilEl.value==='yes'};}
-function updateComparisonRow(id,dec,jan){const row=document.getElementById(id);row.hidden=Number(dec)<=0;row.querySelectorAll('strong')[0].textContent=money(dec);row.querySelectorAll('strong')[1].textContent=money(jan);}
+function updateComparisonRow(id,dec,jan){const row=document.getElementById(id);row.hidden=Number(dec)<=0&&Number(jan)<=0;row.querySelectorAll('strong')[0].textContent=money(dec);row.querySelectorAll('strong')[1].textContent=money(jan);}
 function render(x){
  const eligibility=selectedEligibility();
  const decExchange=eligibility.exchange?Number(x[11]||0):0;
