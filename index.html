@@ -197,7 +197,7 @@ header{text-align:center;padding:20px 0 27px}.kicker{color:var(--blue2);font-siz
 <section class="calculator-hero-art" aria-label="December Dhamaka campaign"><img src="./IMG_4849.jpeg?v=fb70dd6f" alt="December Dhamaka campaign banner"></section>
 <main><section class="selector" id="selector" aria-label="Choose your car"><div class="section-head">Find your savings</div><div class="fields"><div><label for="model">Select Model</label><select id="model"><option value="">Choose a model</option></select></div><div><label for="variant">Select Variant</label><select id="variant" disabled><option value="">Choose a variant</option></select></div><div><label for="exchangeVehicle">Do you have a vehicle to exchange?</label><select id="exchangeVehicle"><option value="">Select Yes or No</option><option value="yes">Yes</option><option value="no">No</option></select></div><div id="msilField" hidden><label for="msilMake">Is your exchange vehicle MSIL make?</label><select id="msilMake"><option value="">Select Yes or No</option><option value="yes">Yes</option><option value="no">No</option></select></div></div><p class="hint" id="selectionHint">Select a model, variant and answer both exchange questions to calculate your savings.</p></section>
 <section class="results" id="results" hidden aria-live="polite"><div id="captureCard" class="capture-card"><div class="result-title"><h2 id="chosen">Your December savings</h2><span class="pill">VALID TILL 24 DEC</span></div>
-<div class="cards"><article class="card" id="heroCard"><div class="card-label" id="savingsLabel">My Savings</div><div class="amount"><small>₹</small><span id="savingsAmount">—</span></div></article></div>
+<div class="cards"><article class="card" id="heroCard"><div class="card-label" id="savingsLabel">My Savings in December</div><div class="amount"><small>₹</small><span id="savingsAmount">—</span></div></article></div>
 <section class="benefit-wrap"><h3 class="benefit-head">Benefits of Buying in December</h3>
 <div class="comparison-table">
 <div class="comparison-row comparison-header"><div class="comparison-label"></div><div>DEC’26</div><div>JAN’27</div></div>
@@ -241,7 +241,7 @@ function render(x){
  const withAmount=withoutAmount+exchangeReduction;
  const amount=activeMode==='exchange'?withAmount:withoutAmount;
  window.currentSavingsSnapshot={row:x,mode:activeMode,amount:amount,exchange:eligibility.exchange,msil:eligibility.msil};
- document.getElementById('savingsLabel').textContent='My Savings';
+ document.getElementById('savingsLabel').textContent='My Savings in December';
  countTo(document.getElementById('savingsAmount'),amount);
  hero.classList.remove('bang');void hero.offsetWidth;hero.classList.add('bang');hero.classList.toggle('no-ex',activeMode==='without');
  
